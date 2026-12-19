@@ -1,116 +1,122 @@
-# EXP 1 : Linear and Circular Convolution
+## EXP 2 : LINEAR AND CIRCULAR CONVOLUTION FOR GIVEN TWO SEQUENCE
 
-## AIM: 
-
+### AIM  
  To perform Linear and Circular Convolution for two given sequence using SCILAB. 
 
-## APPARATUS REQUIRED: 
-PC installed with SCILAB. 
+### APPARATUS REQUIRED  
+PC installed with SCILAB.   
 
-## PROGRAM (Linear Convolution): 
-```
+### PROGRAM - LINEAR CONVOLUTION 
+```python
 clc;
 clear;
-clf;
-
-// Define sequences
-x = [1 2 3 4];      // First sequence
-h = [1 1 1];        // Second sequence
-
+x = input("First sequence x(n): ");
+h = input("Second sequence h(n): ");
 lx = length(x);
 lh = length(h);
-
-// Length of output
 ly = lx + lh - 1;
 
-// Initialize output
-y = zeros(1, ly);
-
-// Manual convolution
+y_lin_formula = zeros(1, ly);
 for n = 1:ly
     for k = 1:lx
-        if (n-k+1 > 0) & (n-k+1 <= lh) then
-            y(n) = y(n) + x(k) * h(n-k+1);
+        if (n-k+1 >= 1) & (n-k+1 <= lh) then
+            y_lin_formula(n) = y_lin_formula(n) + x(k)*h(n-k+1);
         end
     end
 end
 
-// Display results
-disp("First sequence x(n) = " + string(x));
-disp("Second sequence h(n) = " + string(h));
-disp("Linear Convolution y(n) = " + string(y));
+disp("Linear Convolution using Formula:");
+disp(y_lin_formula);
 
-// Plot results
-subplot(3,1,1);
-plot2d3(0:lx-1, x);
-xtitle("First Sequence x(n)","n","x(n)");
+y_lin_builtin = convol(x, h);
+disp("Linear Convolution using Built-in Function:");
+disp(y_lin_builtin);
 
-subplot(3,1,2);
-plot2d3(0:lh-1, h);
-xtitle("Second Sequence h(n)","n","h(n)");
-
-subplot(3,1,3);
-plot2d3(0:ly-1, y);
-xtitle("Convolution Result y(n)","n","y(n)");
-```
-
-## PROGRAM (Circular Convolution): 
-
-```
-clc;
-clear;
 clf;
 
-// Input sequences
-x = [1 5 2 4];
-h = [1 2 4 3];
-N = length(x);   // Circular length
+subplot(4,1,1);
+plot2d3(0:lx-1, x);
+title("Input Sequence x(n)");
+xlabel("n");ylabel("Amplitude");
 
-// FFT Method
-X = fft(x, -1);   // Forward FFT
-H = fft(h, -1);
+subplot(4,1,2);
+plot2d3(0:lh-1, h);
+title("Input Sequence h(n)");
+xlabel("n");ylabel("Amplitude");
 
-Y = X .* H;       // Multiply in frequency domain
-y = real(fft(Y, 1));  // Inverse FFT and keep real part
+subplot(4,1,3);
+plot2d3(0:ly-1, y_lin_formula);
+title("Linear Convolution - Formula");
+xlabel("n");ylabel("Amplitude");
 
-// Display
-disp("Sequence x(n) = " + string(x));
-disp("Sequence h(n) = " + string(h));
-disp("Circular Convolution y(n) = " + string(y));
+subplot(4,1,4);
+plot2d3(0:ly-1, y_lin_builtin);
+title("Linear Convolution - Built-in");
+xlabel("n");ylabel("Amplitude");
 
-// Index
+```
+
+### PROGRAM - CIRCULAR CONVOLUTION 
+```python
+clc;
+clear;
+x = input("Enter first sequence x(n): ");
+h = input("Enter second sequence h(n): ");
+lx = length(x);
+lh = length(h);
+N  = max(lx, lh);
+
+x = [x zeros(1, N-lx)];
+h = [h zeros(1, N-lh)];
+
+y_circ_formula = zeros(1, N);
+for n = 1:N
+    for k = 1:N
+        idx = pmodulo(n-k, N) +1;  
+        y_circ_formula(n) = y_circ_formula(n) + x(k)*h(idx);
+    end
+end
+
+disp("Circular Convolution using Formula:");
+disp(y_circ_formula);
+
+y_circ_builtin = real(ifft(fft(x).*fft(h)));
+disp("Circular Convolution using Built-in FFT:");
+disp(y_circ_builtin);
+
+clf;
 n = 0:N-1;
 
-// Plot x(n)
-subplot(3,1,1);
+subplot(4,1,1);
 plot2d3(n, x);
-xtitle("Sequence x(n)", "n", "x(n)");
-a = gca();
-a.data_bounds = [-1, min(x)-1; N, max(x)+1];
+title("Input Sequence x(n)");
+xlabel("n");ylabel("Amplitude");
 
-// Plot h(n)
-subplot(3,1,2);
+subplot(4,1,2);
 plot2d3(n, h);
-xtitle("Sequence h(n)", "n", "h(n)");
-a = gca();
-a.data_bounds = [-1, min(h)-1; N, max(h)+1];
+title("Input Sequence h(n)");
+xlabel("n");ylabel("Amplitude");
 
-// Plot y(n)
-subplot(3,1,3);
-plot2d3(n, y);
-xtitle("Circular Convolution Result y(n)", "n", "y(n)");
-a = gca();
-a.data_bounds = [-1, min(y)-1; N, max(y)+1];
+subplot(4,1,3);
+plot2d3(n, y_circ_formula);
+title("Circular Convolution - Formula");
+xlabel("n");ylabel("Amplitude");
+
+subplot(4,1,4);
+plot2d3(n, y_circ_builtin);
+title("Circular Convolution - Built-in FFT");
+xlabel("n");ylabel("Amplitude");
+
 ```
-## OUTPUT (Linear Convolution): 
 
-<img width="767" height="726" alt="image" src="https://github.com/user-attachments/assets/da2f11c1-2dec-4a3e-9858-bf2abd772625" />
+### OUTPUT - LINEAR CONVOLUTION
+<img width="400" height="400" alt="image" src="https://github.com/user-attachments/assets/0138e663-05df-4f65-aec6-0f5758643e56" />
+<img width="400" height="400" alt="image" src="https://github.com/user-attachments/assets/9adc8c69-7d29-4269-a970-fcef0f379b90" />
 
-## OUTPUT (Circular Convolution): 
+### OUTPUT - CIRCULAR CONVOLUTION
+<img width="400" height="400" alt="image" src="https://github.com/user-attachments/assets/7d31c156-fe4c-4b4b-ba1e-5bab29715f1c" />
+<img width="400" height="400" alt="image" src="https://github.com/user-attachments/assets/3c22c204-1934-4a5b-87ff-cc5c8e22d05a" />
 
-<img width="763" height="734" alt="image" src="https://github.com/user-attachments/assets/51d66b58-0e38-4b6d-b06d-311ab34b6ab8" />
 
-## RESULT: 
-
-Thus, the Linear and Circular Convolution of the given sequences were successfully computed and verified.
-
+### RESULT
+Thus, the linear convolution and circular convolution of two given sequences were performed and those result were verified.
